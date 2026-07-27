@@ -425,7 +425,11 @@ def build_parser() -> argparse.ArgumentParser:
         "--require-source-runs",
         type=int,
         default=None,
-        help="Refuse a partially mounted input when a known completed source is expected.",
+        help=(
+            "Optional lower bound for valid summaries in the source. "
+            "Do not set this to the final suite size when restoring an incomplete "
+            "resume dataset."
+        ),
     )
 
     audit = subparsers.add_parser(
@@ -462,9 +466,11 @@ def main() -> None:
             and source.completed_summaries < args.require_source_runs
         ):
             raise RuntimeError(
-                "Selected input is not fully mounted or is not the expected completed source: "
+                "Selected input contains fewer valid summaries than required: "
                 f"{source.completed_summaries}/{args.require_source_runs} valid summaries. "
-                "Wait until Kaggle finishes Adding data, then rerun this command."
+                "If Kaggle is still Adding data, wait and rerun. Otherwise remove or "
+                "lower --require-source-runs, restore this partial source, and use the "
+                "audit report to identify runs that must be resumed."
             )
         manifest = restore_stage2(
             source=source,
