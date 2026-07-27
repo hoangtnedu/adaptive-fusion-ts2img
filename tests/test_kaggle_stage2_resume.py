@@ -97,6 +97,23 @@ class KaggleStage2ResumeTests(unittest.TestCase):
         self.assertEqual(destination_summary.read_text(encoding="utf-8"), '{"keep": true}')
         self.assertGreaterEqual(manifest["preserved_existing_files"], 1)
 
+    def test_notebook_restores_partial_source_before_audit(self) -> None:
+        notebook_path = (
+            Path(__file__).resolve().parents[1]
+            / "notebooks"
+            / "03_kaggle_stage2_commands_only.ipynb"
+        )
+        with notebook_path.open("r", encoding="utf-8") as handle:
+            notebook = json.load(handle)
+
+        cells_by_id = {cell.get("id"): cell for cell in notebook["cells"]}
+        restore_source = "".join(cells_by_id["restore"]["source"])
+        audit_source = "".join(cells_by_id["audit"]["source"])
+
+        self.assertIn("kaggle_stage2_resume restore", restore_source)
+        self.assertNotIn("--require-source-runs", restore_source)
+        self.assertIn("EXPECTED_TOTAL_RUNS", audit_source)
+
     def test_audit_reports_only_missing_combinations(self) -> None:
         suite_path = self.root / "suite.yaml"
         suite = {
