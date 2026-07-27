@@ -50,10 +50,16 @@ ACTION = "verify"
 Chế độ này chỉ:
 
 1. clone source mới;
-2. khôi phục v11 vào `/kaggle/working/adaptive_fusion_stage2`;
+2. khôi phục mọi run hợp lệ hiện có trong v11 vào
+   `/kaggle/working/adaptive_fusion_stage2`, kể cả khi v11 mới có một phần của
+   252 run;
 3. kiểm kê đủ `12 × 7 × 3 = 252` tổ hợp;
 4. gom kết quả và tạo paper package nếu hợp lệ;
 5. không huấn luyện.
+
+Mốc `252` là mục tiêu của báo cáo kiểm kê, không phải điều kiện để khôi phục
+nguồn resume. Ví dụ, nguồn v11 có `168` summary hợp lệ vẫn phải được khôi phục;
+sau đó báo cáo sẽ chỉ ra `84` run còn thiếu.
 
 ### Chế độ tiếp tục run còn thiếu
 
@@ -83,6 +89,9 @@ Sau khi thay đổi đã có trên nhánh GitHub cần sử dụng:
 6. Add Data: `adaptive-fusion-stage2-resume-v11`;
 7. chờ **Adding data** đạt 100%;
 8. giữ `ACTION="verify"` và chạy notebook từ trên xuống.
+
+Nếu báo cáo là `168/252`, đổi sang `ACTION="resume_missing"` rồi chạy lại
+notebook từ đầu. Các run hợp lệ đã có sẽ được bỏ qua.
 
 ## File kiểm kê sinh ra
 
